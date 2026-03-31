@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Chat</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+
+.phone{width:100%;max-width:414px;height:100vh;max-height:896px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:440px){.phone{border-radius:44px;margin:10px 0;box-shadow:0 0 0 4px #222,0 20px 80px rgba(0,0,0,.6)}}
+@media(max-width:414px){.phone{max-height:100vh}.bot-nav{padding-bottom:env(safe-area-inset-bottom,20px)!important}}
+
+.hdr{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.my-avi{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FFD93D,#FF6B6B);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.srch{width:34px;height:34px;border-radius:50%;background:#f1f1f2;display:flex;align-items:center;justify-content:center}
+.srch svg{width:18px;height:18px;fill:none;stroke:#333;stroke-width:2.2;stroke-linecap:round}
+.hdr-t{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.hdr-r{display:flex;align-items:center;gap:14px}
+.add-btn{position:relative;width:30px;height:30px;border-radius:50%;background:#FFFC00;display:flex;align-items:center;justify-content:center}
+.add-btn svg{width:18px;height:18px;fill:none;stroke:#000;stroke-width:2.2;stroke-linecap:round}
+.add-btn .bdg{position:absolute;top:-5px;right:-5px;background:#ff3b30;color:#fff;font-size:9px;font-weight:800;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.dots{font-size:20px;font-weight:900;color:#000;letter-spacing:1px;line-height:1}
+
+.tabs{display:flex;gap:6px;padding:14px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tb{padding:8px 16px;border-radius:22px;font-size:14px;font-weight:600;white-space:nowrap;background:#f1f1f2;color:#000;cursor:pointer;display:flex;align-items:center;gap:4px}
+.tb.act{background:#0fadff;color:#fff}
+.tb .bc{font-size:10px;font-weight:800;background:#ff3b30;color:#fff;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.tb.act .bc{background:rgba(255,255,255,.3)}
+
+.cl{flex:1;overflow-y:auto;scrollbar-width:none}
+.cl::-webkit-scrollbar{display:none}
+
+.ci{display:flex;align-items:center;padding:10px 16px;gap:12px;cursor:pointer;transition:background .12s;animation:sIn .35s ease both;position:relative}
+.ci:active{background:#f5f5f5}
+@keyframes sIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.avi{width:52px;height:52px;border-radius:50%;flex-shrink:0;position:relative;overflow:visible;display:flex;align-items:center;justify-content:center;font-size:26px}
+.avi.story{box-shadow:0 0 0 2.5px #9b59b6,0 0 0 4px #fff}
+.grn{position:absolute;bottom:1px;left:1px;width:11px;height:11px;background:#34c759;border-radius:50%;border:2.5px solid #fff;z-index:2}
+
+.cc{flex:1;min-width:0;position:relative}
+.cn{font-size:15.5px;font-weight:600;color:#000;margin-bottom:2px;letter-spacing:-.01em}
+.cp{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#aaa;font-weight:500}
+.si{width:12px;height:12px;border-radius:2.5px;flex-shrink:0}
+.si.pur{background:#c848ff}.si.blu{background:#0fadff}.si.gry{background:#ccc}
+.si.h-blu{background:transparent;border:2px solid #0fadff}
+.si.h-gry{background:transparent;border:2px solid #ccc}
+.nl{color:#c848ff;font-weight:700}
+.ml{color:#ff3b30;font-weight:700}
+.bl{color:#0fadff;font-weight:700}
+.tm{color:#aaa}
+.cam{width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cam svg{width:22px;height:22px;fill:none;stroke:#bbb;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.fc .cp{color:#000;font-weight:500}
+.cur{display:inline-block;width:1.5px;height:14px;background:#000;margin-left:1px;animation:bl .55s infinite;vertical-align:text-bottom}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
+
+.ho{position:absolute;inset:0;background:#fff;display:flex;align-items:center;z-index:2;cursor:pointer;transition:all .45s cubic-bezier(.22,1,.36,1)}
+.ho span{font-size:12px;color:#b0b0b0;font-weight:600;display:flex;align-items:center;gap:5px}
+.ci.rev .ho{opacity:0;transform:scaleX(.95);pointer-events:none}
+.ci.rev .cc{animation:gR .5s ease-out}
+@keyframes gR{0%{filter:blur(5px);opacity:.2}100%{filter:blur(0);opacity:1}}
+
+.bot-nav{display:flex;justify-content:space-around;align-items:flex-start;padding:6px 0 30px;background:#fff;border-top:1px solid #eee}
+.ni{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;position:relative;color:#b0b0b0}
+.ni.act{color:#000}
+.ni svg{width:26px;height:26px}
+.ni .nl2{font-size:10px;font-weight:600}
+.ni .nd{position:absolute;top:-1px;right:-4px;width:7px;height:7px;background:#0fadff;border-radius:50%}
+.snap-circle{width:36px;height:36px;border:3px solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-4px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="my-avi">👩</div>
+    <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></div>
+  </div>
+  <div class="hdr-t">Chat</div>
+  <div class="hdr-r">
+    <div class="add-btn">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 20c0-4 4-7 8-7s8 3 8 7"/><line x1="20" y1="6" x2="20" y2="14"/><line x1="16" y1="10" x2="24" y2="10"/></svg>
+      <div class="bdg">7</div>
+    </div>
+    <div class="dots">···</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tb">All</div>
+  <div class="tb act">Unread <span class="bc">5</span></div>
+  <div class="tb">Stories <span class="bc">1</span></div>
+  <div class="tb">Calls</div>
+  <div class="tb">New 👋</div>
+</div>
+
+<div class="cl">
+
+  <!-- 1. Edvard — typing -->
+  <div class="ci fc" style="animation-delay:.04s">
+    <div class="avi" style="background:linear-gradient(135deg,#6C5CE7,#a29bfe)">
+      <span>🧑‍🦱</span><div class="grn"></div>
+    </div>
+    <div class="cc">
+      <div class="cn">Edvard</div>
+      <div class="cp"><span id="tMsg"></span><span class="cur"></span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 2. isaBella — hidden -->
+  <div class="ci" style="animation-delay:.08s" onclick="rv(this)">
+    <div class="avi" style="background:linear-gradient(135deg,#e17055,#fab1a0)">
+      <span>👩‍🦱</span>
+    </div>
+    <div class="cc">
+      <div class="cn">isaBella</div>
+      <div class="cp"><span class="si h-blu"></span><span>Received</span><span class="tm"> · 2d</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 3. Princesultan — hidden -->
+  <div class="ci" style="animation-delay:.12s" onclick="rv(this)">
+    <div class="avi" style="background:linear-gradient(135deg,#2d3436,#636e72)">
+      <span>🧔</span>
+    </div>
+    <div class="cc">
+      <div class="cn">Princesultan</div>
+      <div class="cp"><span class="si pur"></span><span class="nl">New Snap</span><span class="tm"> · 4d</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 4. Mohammed Al — hidden -->
+  <div class="ci" style="animation-delay:.16s" onclick="rv(this)">
+    <div class="avi" style="background:linear-gradient(135deg,#00b894,#55efc4)">
+      <span>🧑</span>
+    </div>
+    <div class="cc">
+      <div class="cn">Mohammed Al</div>
+      <div class="cp"><span class="si h-gry"></span><span>Tap to chat</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 5. Mujaweer Ali — hidden -->
+  <div class="ci" style="animation-delay:.2s" onclick="rv(this)">
+    <div class="avi" style="background:linear-gradient(135deg,#fd79a8,#e84393)">
+      <span>🧔‍♂️</span>
+    </div>
+    <div class="cc">
+      <div class="cn">Mujaweer Ali</div>
+      <div class="cp">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.8.36 1.58.68 2.32a2 2 0 0 1-.45 2.11L8.09 9.4a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.74.32 1.52.55 2.32.68A2 2 0 0 1 22 16.92z"/><line x1="1" y1="1" x2="23" y2="23" stroke="#ff3b30" stroke-width="2"/></svg>
+        <span class="ml">Missed call</span><span class="tm"> · 4d</span>
+      </div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 6. Mr Raig — hidden -->
+  <div class="ci" style="animation-delay:.24s" onclick="rv(this)">
+    <div class="avi story" style="background:linear-gradient(135deg,#0984e3,#74b9ff)">
+      <span>👨</span>
+    </div>
+    <div class="cc">
+      <div class="cn">Mr Raig</div>
+      <div class="cp"><span class="si blu"></span><span class="bl">New Chat</span><span class="tm"> · 4d</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 7. @abdullah — hidden -->
+  <div class="ci" style="animation-delay:.28s" onclick="rv(this)">
+    <div class="avi story" style="background:linear-gradient(135deg,#636e72,#b2bec3)">
+      <span>🏃</span>
+    </div>
+    <div class="cc">
+      <div class="cn">🏃 @abdullah ... 📸🌟</div>
+      <div class="cp"><span class="si blu"></span><span class="bl">New Chat</span><span class="tm"> · 4d</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 8. Sarah_xo — hidden -->
+  <div class="ci" style="animation-delay:.32s" onclick="rv(this)">
+    <div class="avi" style="background:linear-gradient(135deg,#fdcb6e,#f39c12)">
+      <span>👩‍🦰</span>
+    </div>
+    <div class="cc">
+      <div class="cn">Sarah_xo</div>
+      <div class="cp"><span class="si pur"></span><span class="nl">New Snap</span><span class="tm"> · 1d</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+  <!-- 9. Youssef.k — hidden -->
+  <div class="ci" style="animation-delay:.36s" onclick="rv(this)">
+    <div class="avi" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7)">
+      <span>👨‍🦲</span>
+    </div>
+    <div class="cc">
+      <div class="cn">Youssef.k</div>
+      <div class="cp"><span class="si gry"></span><span>Delivered</span><span class="tm"> · 5d</span></div>
+      <div class="ho"><span>🔒 Tap to reveal</span></div>
+    </div>
+    <div class="cam"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+  </div>
+
+</div>
+
+<div class="bot-nav">
+  <div class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span class="nl2">Map</span>
+  </div>
+  <div class="ni act">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="nl2">Chat</span>
+    <div class="nd"></div>
+  </div>
+  <div class="ni">
+    <div class="snap-circle"></div>
+  </div>
+  <div class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <span class="nl2">Stories</span>
+  </div>
+  <div class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+    <span class="nl2">Spotlight</span>
+  </div>
+</div>
+
+</div>
+
+<script>
+const el=document.getElementById('tMsg');
+const msgs=[
+  {text:'you soo ugly....',pause:1800},
+  {text:'you are such a beautiful girl! <3',pause:3000}
+];
+let mi=0,ci=0,del=false;
+function t(){
+  const m=msgs[mi];
+  if(!del){
+    el.textContent=m.text.slice(0,ci+1);ci++;
+    if(ci>=m.text.length){setTimeout(()=>{del=true;t()},m.pause);return}
+    setTimeout(t,30+Math.random()*50);
+  }else{
+    el.textContent=m.text.slice(0,ci);ci--;
+    if(ci<0){del=false;ci=0;mi=(mi+1)%msgs.length;setTimeout(t,400);return}
+    setTimeout(t,15+Math.random()*18);
+  }
+}
+setTimeout(t,700);
+
+function rv(e){
+  if(e.classList.contains('rev'))return;
+  e.classList.add('rev');
+  e.style.transform='scale(.98)';
+  setTimeout(()=>e.style.transform='',150);
+}
+</script>
+</body>
+</html>
